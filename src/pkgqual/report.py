@@ -73,6 +73,38 @@ def to_json(rec: dict) -> str:
     return json.dumps(rec, indent=2) + "\n"
 
 
+def to_cyclonedx(rec: dict) -> str:
+    """Render a minimal CycloneDX 1.5 JSON SBOM for assessed packages."""
+    env = rec.get("environment", {})
+    components = []
+    for a in rec.get("assessments", []):
+        name = a["name"]
+        ver = a["version"]
+        components.append(
+            {
+                "type": "library",
+                "name": name,
+                "version": ver,
+                "purl": f"pkg:pypi/{name}@{ver}",
+                "properties": [
+                    {"name": "pkgqual:impact", "value": str(a.get("impact", ""))},
+                    {"name": "pkgqual:risk", "value": str(a.get("risk", ""))},
+                ],
+            }
+        )
+    bom = {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "version": 1,
+        "metadata": {
+            "timestamp": env.get("assessed_at", ""),
+            "tools": [{"vendor": "pkgqual", "name": "pkgqual", "version": str(env.get("pkgqual", ""))}],
+        },
+        "components": components,
+    }
+    return json.dumps(bom, indent=2) + "\n"
+
+
 def to_csv(rec: dict) -> str:
     """Render a compact CSV summary table for QA spreadsheets."""
     import csv

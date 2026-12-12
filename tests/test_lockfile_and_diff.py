@@ -1,6 +1,18 @@
 import json
 
 from pkgqual.cli import diff_baseline, parse_lockfile_deps
+from pkgqual.report import to_cyclonedx
+
+
+def test_to_cyclonedx_sbom():
+    rec = {
+        "environment": {"assessed_at": "2026-12-12T00:00:00Z", "pkgqual": "0.2.0"},
+        "assessments": [{"name": "figcheck", "version": "0.2.0", "impact": "medium", "risk": "low"}],
+    }
+    bom = json.loads(to_cyclonedx(rec))
+    assert bom["bomFormat"] == "CycloneDX"
+    assert bom["specVersion"] == "1.5"
+    assert bom["components"][0]["purl"] == "pkg:pypi/figcheck@0.2.0"
 
 
 def test_parse_lockfile_deps(tmp_path):

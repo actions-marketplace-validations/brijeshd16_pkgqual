@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import __version__
 from .assess import IMPACTS, assess, parse_requirement
-from .report import record, to_csv, to_html, to_json, to_markdown
+from .report import record, to_csv, to_cyclonedx, to_html, to_json, to_markdown
 from .sources import Sources
 
 RANK = {"low": 0, "medium": 1, "high": 2}
@@ -126,7 +126,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"diff: {line}", file=sys.stderr)
 
     if args.output:
-        fmt = {".html": to_html, ".json": to_json, ".csv": to_csv}.get(args.output.suffix, to_markdown)
+        if args.output.name.endswith(".cdx.json"):
+            fmt = to_cyclonedx
+        else:
+            fmt = {".html": to_html, ".json": to_json, ".csv": to_csv}.get(args.output.suffix, to_markdown)
         args.output.write_text(fmt(rec), encoding="utf-8")
         print(f"Wrote {args.output}", file=sys.stderr)
     else:
