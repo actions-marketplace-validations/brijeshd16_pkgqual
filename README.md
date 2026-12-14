@@ -28,6 +28,14 @@ $ pkgqual -r requirements.txt --impact high -o record.html
 
 ## Install
 
+Run without installing using [`uvx`](https://docs.astral.sh/uv/guides/tools/):
+
+```
+uvx pkgqual pandas==2.2.3
+```
+
+Or install with pip:
+
 ```
 pip install pkgqual
 ```
